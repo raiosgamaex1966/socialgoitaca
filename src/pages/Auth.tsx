@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSetupCheck } from "@/hooks/useSetupCheck";
 import { supabase } from "@/integrations/supabase/client";
 // import { lovable } from "@/integrations/lovable/index"; // LOGIN SOCIAL DESATIVADO
 import { ArrowLeft, Camera, Sun, Moon, ImagePlus, Sparkles, Heart, Dumbbell, Music, Film, Gamepad2, BookOpen, Plane, Utensils, Code, Palette, Trophy, Briefcase, Search, MailCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { Mail, Lock, User, Eye, EyeOff, Phone, MapPin, Calendar, ChevronRight, ChevronLeft, UserPlus, LogIn, FileText, Users } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, Phone, MapPin, Calendar, ChevronRight, ChevronLeft, UserPlus, LogIn, FileText, Users, Ticket } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -55,8 +55,28 @@ const PasswordToggle = ({ show, onToggle }: { show: boolean; onToggle: () => voi
 const Auth = () => {
   const { isSetupComplete, loading: setupCheckLoading } = useSetupCheck();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isLogin, setIsLogin] = useState(true);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [inviteCode, setInviteCode] = useState("");
+  const [inviteOnlyEnabled, setInviteOnlyEnabled] = useState(true);
+
+  useEffect(() => {
+    const urlInvite = searchParams.get("invite");
+    if (urlInvite) {
+      setInviteCode(urlInvite.trim().toUpperCase());
+      setIsLogin(false);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    (supabase as any)
+      .rpc("is_invite_only_enabled")
+      .then(({ data }: { data: boolean | null }) => {
+        if (typeof data === "boolean") setInviteOnlyEnabled(data);
+      })
+      .catch(() => {});
+  }, []);
 
   // Redirect to setup if no admin exists
   useEffect(() => {
@@ -279,8 +299,22 @@ const Auth = () => {
     }
   };
 
-  const handleNextStep = () => {
-    if (validateStep1()) setStep(2);
+  const handleNextStep = async () => {
+    if (!validateStep1()) return;
+    if (inviteOnlyEnabled) {
+      if (!inviteCode.trim()) {
+        toast.error("Informe seu código de convite para continuar");
+        return;
+      }
+      const { data: inviteRes, error: inviteErr } = await (supabase as any).rpc("validate_invite_code", {
+        p_code: inviteCode,
+      });
+      if (inviteErr || !inviteRes?.valid) {
+        toast.error(inviteRes?.message || "Código de convite inválido ou expirado");
+        return;
+      }
+    }
+    setStep(2);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -323,6 +357,17 @@ const Auth = () => {
           return;
         }
 
+        if (inviteOnlyEnabled) {
+          const { data: inviteRes, error: inviteErr } = await (supabase as any).rpc("validate_invite_code", {
+            p_code: inviteCode,
+          });
+          if (inviteErr || !inviteRes?.valid) {
+            toast.error(inviteRes?.message || "Código de convite inválido ou expirado");
+            setLoading(false);
+            return;
+          }
+        }
+
         const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
@@ -332,6 +377,10 @@ const Auth = () => {
           },
         });
         if (error) throw error;
+
+        if (inviteOnlyEnabled && inviteCode.trim()) {
+          await (supabase as any).rpc("consume_invite_code", { p_code: inviteCode });
+        }
 
         if (signUpData.user) {
           let avatarUrl: string | null = null;
@@ -777,6 +826,27 @@ const Auth = () => {
                       {/* ─── SIGNUP STEP 1 ─── */}
                       {!isLogin && step === 1 && (
                         <>
+                          {inviteOnlyEnabled && (
+                            <div className="space-y-1.5 rounded-xl border border-primary/30 bg-primary/5 p-3">
+                              <Label htmlFor="signup-invite" className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                                <Ticket className="w-3.5 h-3.5" />
+                                Acesso por Convite
+                              </Label>
+                              <p className="text-[11px] text-muted-foreground">
+                                Comunidade exclusiva para membros convidados. Solicite seu link/código ao administrador.
+                              </p>
+                              <IconInput
+                                id="signup-invite"
+                                icon={Ticket}
+                                type="text"
+                                placeholder="Ex.: SG-8F4K2A"
+                                value={inviteCode}
+                                onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                                maxLength={32}
+                              />
+                            </div>
+                          )}
+
                           <div className="space-y-1.5">
                             <Label htmlFor="signup-name">Nome completo</Label>
                             <IconInput

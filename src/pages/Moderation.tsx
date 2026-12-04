@@ -17,6 +17,7 @@ import AdminEventsManagement from "@/components/admin/AdminEventsManagement";
 import AdminFileUploadSettings from "@/components/admin/AdminFileUploadSettings";
 import AdminGenders from "@/components/admin/AdminGenders";
 import AdminGroupsManagement from "@/components/admin/AdminGroupsManagement";
+import AdminInvites from "@/components/admin/AdminInvites";
 import AdminListingsManagement from "@/components/admin/AdminListingsManagement";
 import AdminOnlineUsers from "@/components/admin/AdminOnlineUsers";
 import AdminPagesManagement from "@/components/admin/AdminPagesManagement";
@@ -67,6 +68,7 @@ import {
   Settings,
   Shield,
   ShieldAlert, ShieldCheck,
+  Ticket,
   Trash2,
   Upload,
   Users,
@@ -104,10 +106,11 @@ interface FraudSignal {
   listing?: { id: string; title: string; price: number; status: string; user_id: string };
 }
 
-type AdminSection = "overview" | "supabase-usage" | "reports" | "fraud" | "cms" | "users" | "posts" | "listings" | "sellers" | "groups" | "pages" | "events" | "advertisements" | "user-ads" | "design" | "custom-code" | "emails" | "send-email" | "push-notifications" | "genders" | "verification" | "online-users" | "video-audio" | "file-upload" | "email-sms" | "settings";
+type AdminSection = "overview" | "invites" | "supabase-usage" | "reports" | "fraud" | "cms" | "users" | "posts" | "listings" | "sellers" | "groups" | "pages" | "events" | "advertisements" | "user-ads" | "design" | "custom-code" | "emails" | "send-email" | "push-notifications" | "genders" | "verification" | "online-users" | "video-audio" | "file-upload" | "email-sms" | "settings";
 
 const navItems: { id: AdminSection; label: string; icon: React.ElementType }[] = [
   { id: "overview", label: "Visão Geral", icon: LayoutDashboard },
+  { id: "invites", label: "Convites de Acesso", icon: Ticket },
   { id: "supabase-usage", label: "Uso do Supabase", icon: Database },
   { id: "users", label: "Usuários", icon: Users },
   { id: "posts", label: "Publicações", icon: MessageSquare },
@@ -142,7 +145,7 @@ interface NavGroup {
 }
 
 const navGroups: NavGroup[] = [
-  { label: "Visão Geral", icon: LayoutDashboard, items: ["overview", "supabase-usage"] },
+  { label: "Visão Geral", icon: LayoutDashboard, items: ["overview", "invites", "supabase-usage"] },
   { label: "Gerenciamento de Conteúdo", icon: FolderOpen, items: ["users", "posts", "groups", "pages", "events", "listings"] },
   { label: "Moderação e Segurança", icon: Shield, items: ["reports", "fraud", "sellers", "verification"] },
   { label: "Conteúdo e Anúncios", icon: Megaphone, items: ["cms", "advertisements", "user-ads"] },
@@ -889,6 +892,9 @@ const Moderation = () => {
 
               {/* Settings Section */}
               {activeSection === "settings" && <AdminSettings onNavigateToDesign={() => setActiveSection("design")} />}
+
+              {/* Invites Section */}
+              {activeSection === "invites" && <AdminInvites />}
 
               {/* Supabase Usage Section */}
               {activeSection === "supabase-usage" && <AdminSupabaseUsage />}
