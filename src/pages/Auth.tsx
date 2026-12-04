@@ -476,9 +476,9 @@ const Auth = () => {
           <div className="relative z-10 max-w-md w-full space-y-8">
             {/* Logo & Heading */}
             <div className="text-center space-y-4">
-              <img src={isDark ? (branding.darkLogoUrl || socialproLogoLight) : (branding.logoUrl || socialproLogoDark)} alt="Social Pro" className="h-14 mx-auto" />
+              <img src={isDark ? (branding.darkLogoUrl || socialproLogoLight) : (branding.logoUrl || socialproLogoDark)} alt="Social Aprendizado" className="h-14 mx-auto" />
               <h2 className={cn("text-3xl font-bold tracking-tight", isDark ? "text-white" : "text-slate-800")}>
-                Sua nova rede social
+                Sua Nova Rede Social de Aprendizado
               </h2>
               <p className={cn("text-base leading-relaxed max-w-sm mx-auto", isDark ? "text-white/70" : "text-slate-600")}>
                 Um espaço moderno e acolhedor para compartilhar momentos, fazer novos amigos e construir comunidades de forma segura.
@@ -551,7 +551,7 @@ const Auth = () => {
                     </p>
                     <p className="text-sm font-semibold text-foreground">{signupEmail}</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Clique no link no seu e-mail para verificar sua conta e começar a usar o Social Pro.
+                      Clique no link no seu e-mail para verificar sua conta e começar a usar o Social Aprendizado.
                     </p>
                   </div>
 
@@ -652,7 +652,7 @@ const Auth = () => {
                       </h1>
                       <p className="text-sm text-muted-foreground mt-1">
                         {isLogin
-                          ? "Faça login para continuar no Social Pro"
+                          ? "Faça login para continuar no Social Aprendizado"
                           : step === 1 ? `Passo 1 de ${TOTAL_STEPS} — Detalhes da conta`
                             : step === 2 ? `Passo 2 de ${TOTAL_STEPS} — Conte-nos sobre você`
                               : step === 3 ? `Passo 3 de ${TOTAL_STEPS} — Adicione uma foto de perfil`
